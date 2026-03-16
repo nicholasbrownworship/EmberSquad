@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EmberSquad — Playtest</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;600&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet"/>
+  <script src="https://utteranc.es/client.js"
+        repo="nicholasbrownworship/EmberSquad"
+        issue-term="title"
+        label="feedback"
+        theme="github-dark"
+        crossorigin="anonymous"
+        async>
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0b0d;
+      --surface:   #111318;
+      --border:    #1e2229;
+      --ember:     #e8520a;
+      --ember-dim: #7a2c05;
+      --gold:      #c9972a;
+      --text:      #c8cdd8;
+      --muted:     #5a6070;
+      --white:     #eef0f5;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* ── HERO ── */
+    header {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0 8vw;
+      overflow: hidden;
+    }
+
+    header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 60% at 80% 50%, rgba(232,82,10,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 80% at 100% 30%, rgba(201,151,42,0.07) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 500;
+      font-size: 0.8rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--ember);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.2s;
+    }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 15vw, 13rem);
+      line-height: 0.9;
+      color: var(--white);
+      letter-spacing: 0.02em;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.4s;
+    }
+
+    h1 span {
+      color: var(--ember);
+      display: block;
+    }
+
+    .hero-sub {
+      margin-top: 2rem;
+      max-width: 480px;
+      font-size: 1.05rem;
+      color: var(--muted);
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.6s;
+    }
+
+    .hero-actions {
+      margin-top: 3rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.8s;
+    }
+
+    .btn {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 0.85rem 2rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      background: var(--ember);
+      color: #fff;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+    .btn-primary:hover {
+      background: #ff6820;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(232,82,10,0.4);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+    .btn-ghost:hover {
+      border-color: var(--ember);
+      color: var(--ember);
+      transform: translateY(-2px);
+    }
+
+    /* version badge */
+    .version-badge {
+      position: absolute;
+      bottom: 3rem;
+      right: 8vw;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 1s;
+    }
+    .version-badge strong { color: var(--gold); }
+
+    /* scroll cue */
+    .scroll-cue {
+      position: absolute;
+      bottom: 3rem;
+      left: 8vw;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 1.1s;
+    }
+    .scroll-cue::before {
+      content: '';
+      display: block;
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, transparent, var(--ember));
+      animation: pulse 2s ease infinite;
+    }
+
+    /* ── SECTION WRAPPER ── */
+    section {
+      padding: 6rem 8vw;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--ember);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      color: var(--white);
+      line-height: 1;
+      margin-bottom: 2rem;
+    }
+
+    /* ── ABOUT ── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .about-body p {
+      margin-bottom: 1rem;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .stat {
+      padding: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--ember);
+    }
+
+    .stat-val {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      color: var(--ember);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    /* ── BUILDS / CHANGELOG ── */
+    .builds-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .build-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      position: relative;
+      transition: border-color 0.2s ease;
+    }
+
+    .build-card:hover { border-color: var(--ember-dim); }
+
+    .build-card.latest::before {
+      content: 'LATEST';
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--ember);
+      border: 1px solid var(--ember-dim);
+      padding: 0.2rem 0.5rem;
+    }
+
+    .build-version {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .build-date {
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+      margin-top: 0.15rem;
+    }
+
+    .build-changes {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .build-changes li {
+      font-size: 0.95rem;
+      color: var(--text);
+      padding-left: 1.2rem;
+      position: relative;
+    }
+
+    .build-changes li::before {
+      content: '›';
+      position: absolute;
+      left: 0;
+      color: var(--ember);
+    }
+
+    .build-changes li.fix::before { color: var(--gold); content: '⚑'; font-size: 0.7rem; top: 0.15rem; }
+    .build-changes li.add::before { color: #4caf7d; content: '+'; }
+
+    .build-download {
+      margin-top: 1.5rem;
+    }
+
+    /* ── INSTRUCTIONS ── */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      counter-reset: steps;
+    }
+
+    .step {
+      padding: 1.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      counter-increment: steps;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .step::before {
+      content: counter(steps, decimal-leading-zero);
+      position: absolute;
+      top: -0.5rem;
+      right: 0.75rem;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 5rem;
+      color: var(--border);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .step-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--white);
+      margin-bottom: 0.5rem;
+    }
+
+    .step p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── FEEDBACK ── */
+    #feedback .utterances-frame {
+      border-radius: 0 !important;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 8vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    footer p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    footer a {
+      color: var(--ember);
+      text-decoration: none;
+      font-size: 0.8rem;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .stat-row { grid-template-columns: 1fr 1fr; }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ HERO ══ -->
+  <header>
+    <p class="hero-tag">Closed Playtest Build</p>
+    <h1>Ember<span>Squad</span></h1>
+    <p class="hero-sub">A multiplayer first-person shooter built in Unreal Engine. Fast, brutal, shield-based combat. You're in early — break things and tell me what you find.</p>
+    <div class="hero-actions">
+      <a href="#builds" class="btn btn-primary">Download Latest Build</a>
+      <a href="#feedback" class="btn btn-ghost">Leave Feedback</a>
+    </div>
+    <div class="scroll-cue">Scroll</div>
+    <div class="version-badge">Current Build <strong>v0.1.0</strong></div>
+  </header>
+
+  <!-- ══ ABOUT ══ -->
+  <section id="about">
+    <p class="section-label">What is this</p>
+    <h2 class="section-title">The Game</h2>
+    <div class="about-grid">
+      <div class="about-body">
+        <p>EmberSquad is a multiplayer FPS focused on tight, shield-based gunfights. Shields absorb punishment before health does — play aggressive or die waiting for regen.</p>
+        <p>This is an early playtest build. Expect placeholder assets, rough edges, and missing systems. The goal right now is getting core combat feeling right before anything else.</p>
+        <p>You're here because I trust your feedback. Be brutal.</p>
+      </div>
+      <div>
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-val">70</div>
+            <div class="stat-label">Shields</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">45</div>
+            <div class="stat-label">HP</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">24</div>
+            <div class="stat-label">Burst DMG</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ HOW TO PLAY ══ -->
+  <section id="instructions">
+    <p class="section-label">Getting Started</p>
+    <h2 class="section-title">How to Play</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-title">Download</div>
+        <p>Grab the latest build from the section below. It's a zipped Windows executable — no installer needed.</p>
+      </div>
+      <div class="step">
+        <div class="step-title">Extract</div>
+        <p>Unzip the folder anywhere you like. Run <strong>EmberSquad.exe</strong> inside.</p>
+      </div>
+      <div class="step">
+        <div class="step-title">Host or Join</div>
+        <p>One player hosts a session, others connect via IP. DM me if you need help getting in.</p>
+      </div>
+      <div class="step">
+        <div class="step-title">Report</div>
+        <p>Drop your feedback in the comments below. Bugs, feel issues, balance thoughts — all of it helps.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ BUILDS / CHANGELOG ══ -->
+  <section id="builds">
+    <p class="section-label">Changelog</p>
+    <h2 class="section-title">Builds</h2>
+    <div class="builds-list">
+
+      <!-- LATEST BUILD — duplicate and update this block for each new build -->
+      <div class="build-card latest">
+        <div class="build-version">v0.1.0 — Alpha</div>
+        <div class="build-date">March 2026</div>
+        <ul class="build-changes">
+          <li class="add">Shield system: 70 shields, 4s regen delay, 3s lerp regen</li>
+          <li class="add">Burst fire battle rifle: 3 rounds, 8 dmg per bullet</li>
+          <li class="add">Headshot detection via sphere collision</li>
+          <li class="add">Smart spawning: maximises distance from all active players</li>
+          <li class="add">AI opponents with matching shield/HP values</li>
+          <li class="add">Basic ambient audio and shield SFX</li>
+          <li class="fix">Replication not yet implemented — play on the same machine for now</li>
+        </ul>
+        <div class="build-download">
+          <!-- Replace href with your actual GitHub Release asset URL -->
+          <a href="https://github.com/nicholasbrownworship/EmberSquad/releases/latest" class="btn btn-primary">Download v0.1.0</a>
+        </div>
+      </div>
+
+      <!-- TEMPLATE FOR FUTURE BUILDS — copy this block and fill in details
+      <div class="build-card">
+        <div class="build-version">v0.X.X — [Title]</div>
+        <div class="build-date">[Month Year]</div>
+        <ul class="build-changes">
+          <li class="add">[New feature]</li>
+          <li class="fix">[Bug fix]</li>
+        </ul>
+        <div class="build-download">
+          <a href="RELEASE_URL" class="btn btn-ghost">Download vX.X.X</a>
+        </div>
+      </div>
+      -->
+
+    </div>
+  </section>
+
+  <!-- ══ KNOWN ISSUES ══ -->
+  <section id="known-issues">
+    <p class="section-label">Heads Up</p>
+    <h2 class="section-title">Known Issues</h2>
+    <ul class="build-changes" style="max-width: 640px; font-size: 1rem;">
+      <li>Multiplayer replication not yet working — damage/shields/health don't sync between players online</li>
+      <li>Weapon hand IK is unfinished — the hand position will be adjusted in a future build</li>
+      <li>Footstep audio not functioning</li>
+      <li>No reload animation yet</li>
+      <li>All assets are placeholders (character mesh, map geometry)</li>
+    </ul>
+  </section>
+
+  <!-- ══ FEEDBACK ══ -->
+  <section id="feedback">
+    <p class="section-label">Tell Me Everything</p>
+    <h2 class="section-title">Feedback</h2>
+    <p style="margin-bottom: 2rem; max-width: 560px; color: var(--muted);">Leave a comment below. Bug reports, balance feedback, feel issues — nothing is too small. A GitHub account is required to post.</p>
+    <!-- Utterances comment widget — update repo attribute above in the script tag -->
+  </section>
+
+  <!-- ══ FOOTER ══ -->
+  <footer>
+    <p>EmberSquad — Closed Playtest &copy; 2026</p>
+    <a href="https://github.com/nicholasbrownworship/EmberSquad" target="_blank">View on GitHub →</a>
+  </footer>
+
+</body>
+</html>
